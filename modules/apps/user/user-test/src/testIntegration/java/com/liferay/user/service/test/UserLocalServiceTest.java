@@ -16,6 +16,7 @@ import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.image.ImageToolUtil;
 import com.liferay.portal.kernel.audit.AuditMessage;
 import com.liferay.portal.kernel.audit.AuditRequestContext;
 import com.liferay.portal.kernel.audit.AuditRequestContextThreadLocal;
@@ -136,6 +137,8 @@ import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
 import com.liferay.portal.test.rule.SynchronousMailTestRule;
+
+import java.awt.image.BufferedImage;
 
 import java.io.Serializable;
 
@@ -952,6 +955,22 @@ public class UserLocalServiceTest {
 	}
 
 	@Test
+	public void testDeletePortrait() throws Exception {
+		User user = UserTestUtil.addUser();
+
+		_userLocalService.updatePortrait(
+			user.getUserId(),
+			ImageToolUtil.getBytes(
+				new BufferedImage(1, 1, BufferedImage.TYPE_INT_RGB), "png"));
+
+		_userLocalService.deletePortrait(user.getUserId());
+
+		user = _userLocalService.getUser(user.getUserId());
+
+		Assert.assertEquals(0, user.getPortraitId());
+	}
+
+	@Test
 	public void testDeleteRoleUser() throws Exception {
 		Role role = RoleTestUtil.addRole(RoleConstants.TYPE_REGULAR);
 		User user = UserTestUtil.addUser();
@@ -1689,8 +1708,8 @@ public class UserLocalServiceTest {
 			QueryUtil.ALL_POS, QueryUtil.ALL_POS,
 			(OrderByComparator<User>)null);
 
-		Assert.assertEquals(users.toString(), 1, users.size());
 		Assert.assertTrue(users.contains(user));
+		Assert.assertEquals(users.toString(), 1, users.size());
 	}
 
 	@Test
